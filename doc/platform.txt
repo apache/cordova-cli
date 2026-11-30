@@ -32,7 +32,7 @@ Syntax
     <version> ......................... Major.minor.patch version specifier using semver
     <path> ............................ Path to a directory containing a platform
     <url> ............................. Url to a git repository containing a platform
-    <commit-ish> ...................... Commit/tag/bramch reference. If none is specified, 'master' is used
+    <commit-ish> ...................... Commit/tag/branch reference. If none is specified, 'master' is used
     
 Aliases
     platforms -> platform
