@@ -157,6 +157,15 @@ describe('cordova cli', () => {
             });
         });
 
+        it('Test#013b : will throw error for invalid variable format', () => {
+            return cli(['node', 'cordova', 'plugin', 'add', 'facebook', '--variable', 'INVALID_VAR'])
+                .then(() => {
+                    fail('expected cli to throw CordovaError');
+                }, err => {
+                    expect(err.message).toBe('invalid variable format: INVALID_VAR');
+                });
+        });
+
         it('Test#014 : will pass hook patterns to suppress', () => {
             return cli(['node', 'cordova', 'plugin', 'add', 'facebook', '--nohooks', 'before_plugin_add']).then(() => {
                 expect(cordova.plugin).toHaveBeenCalledWith(
@@ -431,6 +440,64 @@ describe('cordova cli', () => {
                 const errorMsg = logger.warn.calls.allArgs().toString();
                 expect(errorMsg).not.toMatch(/Node.js v8.0.0 has been deprecated./);
             });
+        });
+    });
+
+    describe('platform commands (clean, compile, emulate, prepare, run)', () => {
+        ['clean', 'compile', 'emulate', 'prepare', 'run'].forEach(cmd => {
+            it(`calls cordova ${cmd}`, () => {
+                spyOn(cordova, cmd).and.returnValue(Promise.resolve());
+                return cli(['node', 'cordova', cmd, 'android']).then(() => {
+                    expect(cordova[cmd]).toHaveBeenCalledWith(jasmine.objectContaining({
+                        platforms: ['android']
+                    }));
+                });
+            });
+        });
+    });
+
+    describe('serve', () => {
+        let cdv;
+
+        beforeEach(() => {
+            cdv = cli.__get__('cordova');
+            cdv.serve = jasmine.createSpy('serve').and.resolveTo();
+        });
+
+        afterEach(() => {
+            delete cdv.serve;
+        });
+
+        it('Test#048 : calls cordova serve with specified port', () => {
+            return cli(['node', 'cordova', 'serve', '8080']).then(() => {
+                expect(cdv.serve).toHaveBeenCalledWith('8080');
+            });
+        });
+
+        it('Test#049 : calls cordova serve without port if not provided', () => {
+            return cli(['node', 'cordova', 'serve']).then(() => {
+                expect(cdv.serve).toHaveBeenCalledWith(undefined);
+            });
+        });
+    });
+
+    describe('info', () => {
+        it('Test#050 : calls info module when info command is provided', async () => {
+            const infoSpy = jasmine.createSpy('info').and.resolveTo();
+            cli.__set__('info', infoSpy);
+            await cli(['node', 'cordova', 'info']);
+            expect(infoSpy).toHaveBeenCalled();
+        });
+    });
+
+    describe('unknown command', () => {
+        it('Test#051 : throws CordovaError for unknown command', () => {
+            return cli(['node', 'cordova', 'unknowncmd'])
+                .then(() => {
+                    fail('expected cli to throw CordovaError');
+                }, err => {
+                    expect(err.message).toContain('Cordova does not know unknowncmd');
+                });
         });
     });
 });
